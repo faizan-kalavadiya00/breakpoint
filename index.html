@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BREAKPOINT — Learn How Websites Break &amp; How to Fix Them</title>
+  <meta name="description" content="A short, friendly interactive game that shows how websites break on tiny screens, slow internet, and keyboard-only navigation—and how simple fixes make them work for everyone.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to game</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="brand-dot"></span>
+          <span>BP</span>
+        </div>
+        <div>
+          <h1 class="brand-title">BREAKPOINT</h1>
+          <p class="brand-subtitle">Spot what breaks a website. Pick the fix that helps.</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <div class="score-pill" id="score-pill" aria-live="polite">
+          <span class="score-pill-label">Fixed</span>
+          <strong class="score-pill-value" id="fixed-count">0 / 3</strong>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="reset-game-btn" title="Restart all three challenges">
+          Restart
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress Map -->
+    <nav class="progress-map" aria-label="Challenge progress map">
+      <ol class="progress-list" id="progress-list">
+        <li class="progress-item">
+          <button type="button" class="progress-node" data-step="0" aria-current="step">
+            <span class="node-marker" aria-hidden="true">1</span>
+            <span class="node-text">
+              <span class="node-title">Tiny Screen</span>
+              <span class="node-status">Current</span>
+            </span>
+          </button>
+        </li>
+        <li class="progress-connector" aria-hidden="true"></li>
+        <li class="progress-item">
+          <button type="button" class="progress-node" data-step="1">
+            <span class="node-marker" aria-hidden="true">2</span>
+            <span class="node-text">
+              <span class="node-title">Slow Internet</span>
+              <span class="node-status">Up next</span>
+            </span>
+          </button>
+        </li>
+        <li class="progress-connector" aria-hidden="true"></li>
+        <li class="progress-item">
+          <button type="button" class="progress-node" data-step="2">
+            <span class="node-marker" aria-hidden="true">3</span>
+            <span class="node-text">
+              <span class="node-title">Keyboard Only</span>
+              <span class="node-status">Up next</span>
+            </span>
+          </button>
+        </li>
+        <li class="progress-connector" aria-hidden="true"></li>
+        <li class="progress-item">
+          <button type="button" class="progress-node progress-node-goal" data-step="summary" id="summary-nav-btn" disabled>
+            <span class="node-marker" aria-hidden="true">&#9733;</span>
+            <span class="node-text">
+              <span class="node-title">Final Score</span>
+              <span class="node-status">Locked</span>
+            </span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <!-- Active Challenge View -->
+      <section class="workbench" id="challenge-view" aria-labelledby="challenge-heading">
+        <!-- Left / Top: Problem & Choices -->
+        <div class="control-column">
+          <article class="card challenge-brief">
+            <div class="brief-top">
+              <span class="condition-chip" id="condition-chip">
+                <span class="chip-dot" aria-hidden="true"></span>
+                <span id="condition-label">Condition 1 of 3</span>
+              </span>
+              <span class="status-badge status-broken" id="challenge-status-badge">Broken</span>
+            </div>
+
+            <h2 class="challenge-heading" id="challenge-heading">Tiny screen</h2>
+            <p class="challenge-problem" id="challenge-problem"></p>
+
+            <div class="symptom-callout" id="symptom-callout">
+              <strong>What goes wrong:</strong>
+              <span id="symptom-text"></span>
+            </div>
+          </article>
+
+          <article class="card choices-card">
+            <div class="choices-header">
+              <h3 class="choices-title">Choose a fix</h3>
+              <span class="attempts-note" id="attempts-note">Try a fix to see the page update</span>
+            </div>
+
+            <div class="choices-list" id="choices-list" role="group" aria-label="Possible fixes">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="feedback-panel" id="feedback-panel" aria-live="polite" hidden>
+              <div class="feedback-header">
+                <span class="feedback-icon" id="feedback-icon" aria-hidden="true"></span>
+                <strong class="feedback-verdict" id="feedback-verdict"></strong>
+              </div>
+              <p class="feedback-body" id="feedback-body"></p>
+              <div class="feedback-actions" id="feedback-actions" hidden>
+                <button type="button" class="btn-primary" id="next-challenge-btn">
+                  Next Challenge &rarr;
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right / Bottom: Live Sample Webpage Simulator -->
+        <div class="simulator-column">
+          <section class="card simulator-card" aria-label="Live sample webpage preview">
+            <div class="simulator-toolbar">
+              <div class="browser-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="address-bar">
+                <span class="address-lock" aria-hidden="true">&#128274;</span>
+                <span class="address-url">sunnyside-bakery.example</span>
+              </div>
+              <div class="sim-controls" id="sim-controls">
+                <!-- Dynamic simulator tools (e.g., Replay Slow Load, Simulate Tab, Before/After) -->
+              </div>
+            </div>
+
+            <div class="condition-bar" id="condition-bar">
+              <span class="condition-bar-label" id="condition-bar-label"></span>
+              <span class="condition-bar-meter" id="condition-bar-meter"></span>
+            </div>
+
+            <div class="viewport-stage" id="viewport-stage">
+              <div class="device-frame" id="device-frame" data-challenge="0" data-state="broken">
+                <!-- Embedded Sample Webpage: SunnySide Bakery -->
+                <div class="sample-site" id="sample-site">
+                  <header class="sample-header">
+                    <div class="sample-logo">
+                      <span class="sample-logo-mark" aria-hidden="true">&#9728;</span>
+                      <span>SunnySide</span>
+                    </div>
+                    <nav class="sample-nav" aria-label="Sample bakery navigation">
+                      <a href="#sample-menu" class="sample-nav-link" data-tab-target>Menu</a>
+                      <a href="#sample-hours" class="sample-nav-link" data-tab-target>Hours</a>
+                      <a href="#sample-visit" class="sample-nav-link" data-tab-target>Visit</a>
+                    </nav>
+                  </header>
+
+                  <section class="sample-hero">
+                    <div class="sample-hero-copy">
+                      <span class="sample-kicker">Neighborhood Bakery</span>
+                      <h3 class="sample-hero-title">Warm sourdough &amp; morning pastries</h3>
+                      <p class="sample-hero-desc">
+                        Baked fresh at 6:00 AM with local grain, cultured butter, and zero shortcuts.
+                      </p>
+                      <div class="sample-cta-row">
+                        <!-- Rendered as a fake div in broken keyboard challenge, real button when fixed -->
+                        <div
+                          class="sample-cta-btn"
+                          id="sample-order-btn"
+                          role="presentation"
+                          data-fake-button="true"
+                        >
+                          Order Pickup
+                        </div>
+                        <span class="sample-order-toast" id="sample-order-toast" hidden>
+                          Order bag started!
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="sample-hero-media" id="sample-hero-media">
+                      <!-- Image loading simulation container -->
+                      <div class="media-box" id="media-box">
+                        <div class="media-placeholder" id="media-placeholder">
+                          <span class="media-placeholder-text">Loading photo&hellip;</span>
+                        </div>
+
+                        <div class="media-network-strip" id="media-network-strip" hidden>
+                          <div class="media-progress-track">
+                            <div class="media-progress-fill" id="media-progress-fill"></div>
+                          </div>
+                          <span class="media-network-text" id="media-network-text">0% &bull; 4.2 MB</span>
+                        </div>
+
+                        <!-- Inline crisp SVG bakery illustration representing the hero photo -->
+                        <div class="media-photo" id="media-photo" aria-hidden="true">
+                          <svg viewBox="0 0 320 200" class="bakery-svg" role="img" aria-label="Illustration of golden sourdough loaf and croissants on a wooden board">
+                            <defs>
+                              <linearGradient id="warmWall" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#FDE68A"/>
+                                <stop offset="100%" stop-color="#FDBA74"/>
+                              </linearGradient>
+                            </defs>
+                            <rect width="320" height="200" fill="url(#warmWall)"/>
+                            <rect x="0" y="136" width="320" height="64" fill="#9A5B25"/>
+                            <rect x="0" y="136" width="320" height="8" fill="#B46E32"/>
+                            <!-- Sourdough Loaf -->
+                            <ellipse cx="122" cy="128" rx="68" ry="38" fill="#C26D27"/>
+                            <ellipse cx="122" cy="122" rx="62" ry="32" fill="#D9822B"/>
+                            <path d="M88 112 Q112 96 138 112" stroke="#FDE68A" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M104 126 Q126 112 150 126" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            <!-- Croissant -->
+                            <path d="M206 138 C204 114 232 98 258 106 C276 112 284 128 274 140 C258 144 224 144 206 138 Z" fill="#E08E36"/>
+                            <path d="M222 114 L232 138 M244 108 L248 138 M262 114 L260 138" stroke="#A85519" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Coffee Cup -->
+                            <rect x="26" y="108" width="34" height="32" rx="6" fill="#FFFDF8"/>
+                            <path d="M60 116 C68 116 68 130 60 130" stroke="#FFFDF8" stroke-width="4" fill="none"/>
+                            <path d="M36 96 Q32 86 38 78 M46 96 Q42 86 48 78" stroke="#FFFDF8" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                          </svg>
+                        </div>
+
+                        <div class="media-video-mock" id="media-video-mock" hidden>
+                          <div class="spinner" aria-hidden="true"></div>
+                          <span>Buffering 18 MB video&hellip; (0:00 / 0:12)</span>
+                        </div>
+
+                        <div class="media-removed-mock" id="media-removed-mock" hidden>
+                          <span>All images removed</span>
+                        </div>
+                      </div>
+                      <p class="media-caption" id="media-caption">Today's bake: Country sourdough &amp; butter croissants</p>
+                    </div>
+                  </section>
+
+                  <section class="sample-menu" id="sample-menu">
+                    <h4 class="sample-section-title">Today's Counter</h4>
+                    <div class="sample-grid" id="sample-grid">
+                      <article class="sample-card">
+                        <span class="sample-card-tag">Bake</span>
+                        <h5>Country Loaf</h5>
+                        <p>Crisp crust, tangy crumb, 24-hour ferment.</p>
+                        <span class="sample-price">$8</span>
+                      </article>
+                      <article class="sample-card">
+                        <span class="sample-card-tag">Pastry</span>
+                        <h5>Cardamom Bun</h5>
+                        <p>Flaky laminated dough with pearl sugar.</p>
+                        <span class="sample-price">$5</span>
+                      </article>
+                      <article class="sample-card">
+                        <span class="sample-card-tag">Drink</span>
+                        <h5>Oat Cortado</h5>
+                        <p>Double espresso with steamed oat milk.</p>
+                        <span class="sample-price">$4.50</span>
+                      </article>
+                    </div>
+                  </section>
+
+                  <footer class="sample-footer" id="sample-hours">
+                    <span id="sample-footer-hours">Open Tue&ndash;Sun &bull; 7:00 AM &ndash; 3:00 PM</span>
+                    <span class="sample-mouse-excuse" id="sample-mouse-excuse" hidden>
+                      Note: Please use a mouse to click buttons on this site.
+                    </span>
+                  </footer>
+                </div>
+              </div>
+            </div>
+
+            <p class="simulator-hint" id="simulator-hint">
+              Watch how the page reacts above when you test a fix.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <!-- Completion / Final Score View -->
+      <section class="summary-view" id="summary-view" aria-labelledby="summary-heading" hidden>
+        <div class="card summary-card">
+          <div class="summary-hero">
+            <span class="summary-medal" id="summary-medal" aria-hidden="true">&#9733;</span>
+            <span class="condition-chip condition-chip-success">All 3 Breakpoints Fixed</span>
+            <h2 class="summary-heading" id="summary-heading">Site Rescued!</h2>
+            <p class="summary-subtitle" id="summary-subtitle">
+              You repaired SunnySide Bakery for small phones, slow connections, and keyboard-only visitors.
+            </p>
+          </div>
+
+          <div class="score-grid">
+            <div class="score-stat">
+              <span class="stat-label">Challenges Solved</span>
+              <strong class="stat-value" id="stat-solved">3 / 3</strong>
+            </div>
+            <div class="score-stat">
+              <span class="stat-label">First-Try Accuracy</span>
+              <strong class="stat-value" id="stat-first-try">3 / 3</strong>
+            </div>
+            <div class="score-stat">
+              <span class="stat-label">Rank Earned</span>
+              <strong class="stat-value" id="stat-rank">Web Crafter</strong>
+            </div>
+          </div>
+
+          <div class="summary-recap">
+            <h3 class="recap-title">What you fixed</h3>
+            <ul class="recap-list" id="recap-list">
+              <!-- Populated by app.js -->
+            </ul>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn-primary" id="play-again-btn">
+              Play Again
+            </button>
+            <button type="button" class="btn-ghost" id="review-challenges-btn">
+              Review Challenges
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        <strong>BREAKPOINT</strong> &bull; Built to work cleanly on phones, slow connections, and keyboards.
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
